@@ -1,0 +1,70 @@
+package endpoints_monitor
+
+import (
+	"fmt"
+	"log/slog"
+	"net/http"
+	"time"
+)
+
+type Monitor struct {
+	endpoints            []string
+	failedEndpointChan   chan string
+	cycleIntervalSeconds time.Duration
+}
+
+func (m *Monitor) ShowMonitoredEndpoints() {
+	slog.Info("Monitored endpoints:\n")
+	for index, endpoint := range m.endpoints {
+		slog.Info(fmt.Sprintf("\t %d - %s\n", index+1, endpoint))
+	}
+}
+
+func (m *Monitor) AddEndpoint(newEndpoint string) error {
+	m.endpoints = append(m.endpoints, newEndpoint)
+	return nil
+}
+
+func (m *Monitor) RemoveEndpoint(endpointToRemove string) error {
+	for index, endpoint := range m.endpoints {
+		if endpoint == endpointToRemove {
+			m.endpoints = append(m.endpoints[:index], m.endpoints[index+1:]...)
+			return nil
+		}
+	}
+	return fmt.Errorf("endpoint %s not found", endpointToRemove)
+}
+
+func (m *Monitor) Run() {
+	for {
+		m.checkEndpointsStatus()
+		time.Sleep(m.cycleIntervalSeconds)
+	}
+}
+
+func (m *Monitor) checkEndpointsStatus() {
+	slog.Debug("Checking endpoints:\n")
+	for index, endpoint := range m.endpoints {
+		resp, err := http.Get(endpoint)
+
+		if err != nil {
+			slog.Error(fmt.Sprintf("%d - %s: FAIL (status: host not reachable)", index, endpoint))
+		} else {
+			defer resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				slog.Error(fmt.Sprintf("%d - %s: FAIL (status: %d)", index, endpoint, resp.StatusCode))
+				m.failedEndpointChan <- endpoint
+			} else {
+				slog.Debug(fmt.Sprintf("%d - %s: OK", index, endpoint))
+			}
+		}
+	}
+}
+
+func MonitorFactory(failedEndpointChan chan string, checkInterval time.Duration) Monitor {
+	return Monitor{
+		failedEndpointChan:   failedEndpointChan,
+		endpoints:            []string{},
+		cycleIntervalSeconds: checkInterval,
+	}
+}

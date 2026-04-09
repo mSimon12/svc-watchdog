@@ -24,15 +24,13 @@ func alarmHandler(failedEndpointChan chan string) {
 }
 
 func startEndpointMonitor() {
+	appConfig := loadConfig("config.json")
 	slog.Info("Starting Endpoint Monitor!")
 
 	failedEndpointChan := make(chan string)
 	go alarmHandler(failedEndpointChan)
-	watcher := svc_watchdog.EndpointsWatcherFactory(failedEndpointChan, 5*time.Second)
+	watcher := svc_watchdog.EndpointsWatcherFactory(failedEndpointChan, 5*time.Second, appConfig.Services)
 
-	watcher.AddEndpoint("https://gobyexample.com/structs")
-	watcher.AddEndpoint("https://fake-invalid-endpoint.com")
-	watcher.AddEndpoint("https://www.google.com/api")
 	watcher.ShowWatchedEndpoints()
 	watcher.Run()
 

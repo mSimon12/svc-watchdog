@@ -1,0 +1,7 @@
+{
+  "services": [
+    "https://gobyexample.com/structs",
+    "https://fake-invalid-endpoint.com",
+    "https://www.google.com/api"
+  ]
+}

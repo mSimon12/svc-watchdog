@@ -61,10 +61,10 @@ func (m *EndpointsWatcher) checkEndpointsStatus() {
 	}
 }
 
-func EndpointsWatcherFactory(failedEndpointChan chan string, checkInterval time.Duration) EndpointsWatcher {
+func EndpointsWatcherFactory(failedEndpointChan chan string, checkInterval time.Duration, endpointsList []string) EndpointsWatcher {
 	return EndpointsWatcher{
 		failedEndpointChan:   failedEndpointChan,
-		endpoints:            []string{},
+		endpoints:            endpointsList,
 		cycleIntervalSeconds: checkInterval,
 	}
 }

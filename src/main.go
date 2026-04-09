@@ -28,12 +28,12 @@ func startEndpointMonitor() {
 
 	failedEndpointChan := make(chan string)
 	go alarmHandler(failedEndpointChan)
-	watcher := svc_watchdog.MonitorFactory(failedEndpointChan, 5*time.Second)
+	watcher := svc_watchdog.EndpointsWatcherFactory(failedEndpointChan, 5*time.Second)
 
 	watcher.AddEndpoint("https://gobyexample.com/structs")
 	watcher.AddEndpoint("https://fake-invalid-endpoint.com")
 	watcher.AddEndpoint("https://www.google.com/api")
-	watcher.ShowMonitoredEndpoints()
+	watcher.ShowWatchedEndpoints()
 	watcher.Run()
 
 }

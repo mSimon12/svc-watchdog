@@ -7,25 +7,25 @@ import (
 	"time"
 )
 
-type Monitor struct {
+type EndpointsWatcher struct {
 	endpoints            []string
 	failedEndpointChan   chan string
 	cycleIntervalSeconds time.Duration
 }
 
-func (m *Monitor) ShowMonitoredEndpoints() {
-	slog.Info("Monitored endpoints:\n")
+func (m *EndpointsWatcher) ShowWatchedEndpoints() {
+	slog.Info("Watched endpoints:\n")
 	for index, endpoint := range m.endpoints {
 		slog.Info(fmt.Sprintf("\t %d - %s\n", index+1, endpoint))
 	}
 }
 
-func (m *Monitor) AddEndpoint(newEndpoint string) error {
+func (m *EndpointsWatcher) AddEndpoint(newEndpoint string) error {
 	m.endpoints = append(m.endpoints, newEndpoint)
 	return nil
 }
 
-func (m *Monitor) RemoveEndpoint(endpointToRemove string) error {
+func (m *EndpointsWatcher) RemoveEndpoint(endpointToRemove string) error {
 	for index, endpoint := range m.endpoints {
 		if endpoint == endpointToRemove {
 			m.endpoints = append(m.endpoints[:index], m.endpoints[index+1:]...)
@@ -35,14 +35,14 @@ func (m *Monitor) RemoveEndpoint(endpointToRemove string) error {
 	return fmt.Errorf("endpoint %s not found", endpointToRemove)
 }
 
-func (m *Monitor) Run() {
+func (m *EndpointsWatcher) Run() {
 	for {
 		m.checkEndpointsStatus()
 		time.Sleep(m.cycleIntervalSeconds)
 	}
 }
 
-func (m *Monitor) checkEndpointsStatus() {
+func (m *EndpointsWatcher) checkEndpointsStatus() {
 	slog.Debug("Checking endpoints:\n")
 	for index, endpoint := range m.endpoints {
 		resp, err := http.Get(endpoint)
@@ -61,8 +61,8 @@ func (m *Monitor) checkEndpointsStatus() {
 	}
 }
 
-func MonitorFactory(failedEndpointChan chan string, checkInterval time.Duration) Monitor {
-	return Monitor{
+func EndpointsWatcherFactory(failedEndpointChan chan string, checkInterval time.Duration) EndpointsWatcher {
+	return EndpointsWatcher{
 		failedEndpointChan:   failedEndpointChan,
 		endpoints:            []string{},
 		cycleIntervalSeconds: checkInterval,

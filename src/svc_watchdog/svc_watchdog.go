@@ -1,4 +1,4 @@
-package endpoints_monitor
+package svc_watchdog
 
 import (
 	"fmt"

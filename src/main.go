@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
-	"monitor/endpoints_monitor"
+	"monitor/svc_watchdog"
 	"time"
 )
 
@@ -28,12 +28,12 @@ func startEndpointMonitor() {
 
 	failedEndpointChan := make(chan string)
 	go alarmHandler(failedEndpointChan)
-	monitor := endpoints_monitor.MonitorFactory(failedEndpointChan, 5*time.Second)
+	watcher := svc_watchdog.MonitorFactory(failedEndpointChan, 5*time.Second)
 
-	monitor.AddEndpoint("https://gobyexample.com/structs")
-	monitor.AddEndpoint("https://fake-invalid-endpoint.com")
-	monitor.AddEndpoint("https://www.google.com/api")
-	monitor.ShowMonitoredEndpoints()
-	monitor.Run()
+	watcher.AddEndpoint("https://gobyexample.com/structs")
+	watcher.AddEndpoint("https://fake-invalid-endpoint.com")
+	watcher.AddEndpoint("https://www.google.com/api")
+	watcher.ShowMonitoredEndpoints()
+	watcher.Run()
 
 }
